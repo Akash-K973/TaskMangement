@@ -8,10 +8,12 @@ const authRouter = require("./routes/auth");
 
 const Task = require("./module/task");
 
+const dotenv = require("dotenv").config();
+
 DbConnect().then(()=>{
     console.log("Database Connected");
-    app.listen(PORT,()=>{
-    console.log(`Server is successfull listening on ${PORT}`);
+    app.listen(process.env.PORT,()=>{
+    console.log(`Server is successfull listening on ${process.env.PORT}`);
 })
 }).catch((err)=>{
     console.log("Database not connected")
@@ -19,8 +21,6 @@ DbConnect().then(()=>{
 
 const app = express();
 
-
-const PORT = 5000;
 
 app.use(cors());
 app.use(express.json())

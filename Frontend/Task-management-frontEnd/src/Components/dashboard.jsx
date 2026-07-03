@@ -73,12 +73,6 @@ const Dashboard = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("user");
-    // Clear cookies on frontend side if possible or let backend handle it.
-    // Since we don't change backend, we can just redirect user and remove local storage.
-    // The backend session relies on the token cookie. Note that when the user logs out,
-    // we clear localStorage, and the user must re-authenticate.
-    // Wait, the backend doesn't have an explicit logout route, so removing localStorage
-    // and token from cookies (or just redirecting) is the standard approach.
     document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
     navigate("/login");
   };

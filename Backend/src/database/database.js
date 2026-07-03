@@ -1,7 +1,8 @@
 const mongoose = require("mongoose");
+const dotenv = require("dotenv").config();
 
 const DbConnect = async ()=>{
-    await mongoose.connect("mongodb+srv://akash973:zGKu3fvnjsmGEXY@cluster0.o6gnbzk.mongodb.net/TaskManagement");
+    await mongoose.connect(process.env.DATABASE_API);
 };
 
 
