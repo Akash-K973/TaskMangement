@@ -15,6 +15,7 @@ const Dashboard = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Add Task Modal State
   const [showAddModal, setShowAddModal] = useState(false);
@@ -34,7 +35,7 @@ const Dashboard = () => {
   // Delete Confirm State
   const [deleteConfirmTaskId, setDeleteConfirmTaskId] = useState(null);
 
-  // Fetch user from localStorage and tasks from backend
+  // Fetch user from localStorage
   useEffect(() => {
     const localUser = localStorage.getItem("user");
     if (!localUser) {
@@ -42,8 +43,49 @@ const Dashboard = () => {
       return;
     }
     setUser(JSON.parse(localUser));
-    fetchTasks();
   }, [navigate]);
+
+  // Debounced search / fetch tasks
+  useEffect(() => {
+    const localUser = localStorage.getItem("user");
+    if (!localUser) return;
+
+    if (searchQuery.trim() === "") {
+      fetchTasks();
+    } else {
+      const delayDebounceFn = setTimeout(() => {
+        handleSearch(searchQuery);
+      }, 300);
+
+      return () => clearTimeout(delayDebounceFn);
+    }
+  }, [searchQuery]);
+
+  const handleSearch = async (query) => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await axios.get(`/task/search/${encodeURIComponent(query)}`);
+      
+      // Backend returns string "Please login!" if not authenticated
+      if (typeof response.data === "string" && response.data.includes("Please login")) {
+        localStorage.removeItem("user");
+        navigate("/login");
+        return;
+      }
+
+      if (response.data && response.data.Task) {
+        setTasks([response.data.Task]);
+      } else {
+        setTasks([]);
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Failed to search tasks.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchTasks = async () => {
     setLoading(true);
@@ -227,10 +269,12 @@ const Dashboard = () => {
         {/* LEFT / CENTER PANEL: TASKS LIST */}
         <main className="flex-1 p-6 lg:p-8 overflow-y-auto max-w-5xl mx-auto w-full pb-24 lg:pb-8">
           <input
-                  type="text"
-                  placeholder="Search"
-                  className="w-full bg-slate-950/50 border border-white/10 rounded-xl px-4 py-2.5 my-5 text-sm text-white focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 placeholder:text-slate-600 transition"
-                />
+            type="text"
+            placeholder="Search task by name..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-slate-950/50 border border-white/10 rounded-xl px-4 py-2.5 my-5 text-sm text-white focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 placeholder:text-slate-600 transition"
+          />
           {error && (
             <div className="mb-6 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm flex items-center gap-3">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
